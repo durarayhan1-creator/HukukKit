@@ -32,7 +32,9 @@ Uygulamanızı seçin. İlk iki yolda terminal açmanız gerekmez.
 ### Claude Desktop: indir, çift tıkla
 
 1. [Son sürüm sayfasından](https://github.com/durarayhan1-creator/hukukkit/releases/latest) `hukukkit.mcpb` dosyasını indirin.
-2. Dosyaya çift tıklayın, açılan pencerede **Install** deyin.
+2. Dosyaya çift tıklayın, açılan pencerede **Yükle** (İngilizce arayüzde **Install**) deyin.
+
+Claude bu sırada "uzantıya bilgisayarınızdaki her şeye erişim izni verilir" diye uyarır. Uyarıyı HukukKit değil, Claude gösterir: uzantılar da bilgisayardaki öbür programlar gibi sizin yetkinizle çalışır ve gösterilen geliştirici bilgisini Anthropic doğrulamamıştır. HukukKit bu yetkiyi belgelerinizi taramak için kullanmaz; resmî sitelere bağlanır, okuduklarını kendi önbellek klasöründe tutar. Kaynak kodu bu depoda, inceleyebilirsiniz. Dosyayı yalnız buradan indirin.
 
 ### ChatGPT masaüstü, Codex, Antigravity, Claude Code: yapay zekâya kurdurun
 

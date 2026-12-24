@@ -1,6 +1,6 @@
 {
   "name": "hukukkit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Yargı kararı ve mevzuat arama, atıf doğrulama (Türk hukuku, resmî kaynaklar)",
   "mcpServers": {
     "hukukkit": {

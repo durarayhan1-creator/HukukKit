@@ -464,6 +464,15 @@ def _kunye(akis: list, son: int) -> BelgeKunyesi:
     numara = bul(r"Kanun\s+Numaras[ıi]\s*:\s*([0-9A-Za-z/]+)")
     if ad and re.match(r"(Kanun\s+Numaras|Kabul\s+Tarihi)", ad):
         ad = None
+    if ad:                      # uzun ad birkaç satıra bölünür; "Kanun Numarası" satırına kadar hepsi addır (en çok 6 satır)
+        satirlar: list[str] = []
+        for p in akis[:min(son, 7)]:
+            if isinstance(p, tuple):
+                break
+            if re.match(r"Kanun\s+Numaras", p.metin):
+                ad = " ".join(satirlar) or ad
+                break
+            satirlar.append(p.metin)
     return BelgeKunyesi(
         ad=ad,
         numara=numara,

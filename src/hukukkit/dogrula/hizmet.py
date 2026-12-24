@@ -14,6 +14,7 @@ MCP için tek giriş: `dogrula_sozluk(metin=..., atif_listesi=..., kaynak=...)` 
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 
 from dataclasses import dataclass, field
@@ -212,6 +213,8 @@ def madde_dogrula(no: int, atif: MaddeAtfi, kaynak) -> DogrulamaKarti:
     kart = DogrulamaKarti(no, "madde", atif.metin, DOGRULANAMADI, aranan=atif.atif, pdf_ara=madde_etiketi(atif.madde),
                           uyarilar=list(getattr(atif, "uyarilar", ())))
     s = kaynak.madde(atif)
+    if s.get("cozulen_ad"):                       # "Tebligat ve Harçlar Kanunu": yalnız bağlaçtan sonraki ad bulundu
+        kart.aranan = dataclasses.replace(atif, kanun=s["cozulen_ad"]).atif
     kart.kaynak_adi = s.get("kaynak", "")
     kart.alinma_zamani = s.get("alinma_zamani", "") or ""
     if s.get("hata"):

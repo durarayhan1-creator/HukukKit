@@ -104,6 +104,12 @@ _MNO = _SAYI + r"(?:\s*/\s*([A-ZÇĞİÖŞÜ])(?![" + _HARF + r"]))?"
 _MADDE_SONU = r"(?:" + _SIRA_EK + r"\s*(?i:madde)(?:si|sinin|sine|de)?|\s+(?i:maddesi)(?:nin|ne|nde|ni)?(?![" + _HARF + r"]))"
 _FIKRA = r"(?:\s*/\s*(\d{1,3}))?(?:\s*[-–]\s*\(?([a-zçğıöşü])(?:\)|(?![" + _HARF + r"])))?"
 _KANUN_AD = r"((?:[A-ZÇĞİÖŞÜ][" + _HARF + r"]*\s+){1,8}Kanun(?:unun|un|u)?)(?![" + _HARF + r"])"
+# "N sayılı ... Kanunu" adında bağlaç ve virgül olabilir: "5846 sayılı Fikir ve Sanat Eserleri Kanunu". Bağlaçtan önceki
+# sözcük kısaltma ya da başka bir kaynağın adıysa ("5237 sayılı TCK ve Tebligat Kanunu") ad orada biter.
+_BAGLI_SOZCUK = (r"(?!Kanun|Yasa|Yönetmeli|Tebliğ|Tüzü|Kararname)[A-ZÇĞİÖŞÜ][a-zçğıöşüâîû][" + _HARF + r"]*")
+_SAYILI_AD = (r"((?:" + _BAGLI_SOZCUK + r"(?:,\s+|\s+(?:ve|ile|veya)\s+)|[A-ZÇĞİÖŞÜ][" + _HARF + r"]*\s+){0,20})")
+# Numarasız adın solundaki bağlı bölüm: "İcra ve " + "İflas Kanunu"
+_R_AD_SOLU = re.compile(r"(?<![" + _HARF + r"'’])((?:" + _BAGLI_SOZCUK + r"[^\S\n]+){1,8})(?:ve|ile|veya)\s+$")
 _R_SAYILI = re.compile(r"(\d{1,5})\s+sayılı(?:\s+(?:[A-ZÇĞİÖŞÜ][" + _HARF + r"]*\s+){0,8}(?:Kanunu|Kanun|K\.))?")
 
 
@@ -132,6 +138,8 @@ class MaddeAtfi:
     fikra: str | None = None
     bent: str | None = None
     uyarilar: tuple[str, ...] = ()
+    kisa_adlar: tuple[str, ...] = ()    # `kanun` çözülemezse denenecek kısa adlar ("Tebliğ ve Harçlar Kanunu" -> "Harçlar Kanunu")
+    yazili_ad: str | None = None        # numarayla birlikte yazılmış bağlaçlı ad; resmî adla karşılaştırılır
     tur: str = field(default="madde", init=False)
 
     @property
@@ -405,7 +413,7 @@ _R_MADDE_SIRA = re.compile(   # "TBK'nın 49. maddesi", "TBK'nın geçici 3. mad
     + _MNO + _FIKRA + _MADDE_SONU +
     r"(?:nin\s+(\d{1,3})" + _SIRA_EK + r"\s*fıkrası(?:nın\s+\(?([a-zçğıöşü])\)?\s+bendi)?)?")
 _R_MADDE_ADLI = re.compile(
-    r"(?:" + _KANUN_AD + r"|(\d{1,5})\s+(?:sayılı(?:\s+(?:[A-ZÇĞİÖŞÜ][" + _HARF + r"]*\s+){0,8}Kanun(?:unun|un|u)?"
+    r"(?:" + _KANUN_AD + r"|(\d{1,5})\s+(?:sayılı(?:\s+" + _SAYILI_AD + r"Kanun(?:unun|un|u)?"
     r"(?![" + _HARF + r"]))?|[sS]\.\s*[Kk]\.))"
     r"(?:['’][" + _HARF + r"]+)?\s*,?\s*(?:" + _TUR + _MADDE_SOZ + r"\s*" + _TUR + r"\s*" + _MNO + _FIKRA
     + r"|" + _TUR + _MNO + _FIKRA + _MADDE_SONU + r")")
@@ -433,7 +441,22 @@ YALIN_PENCERE = 150         # kanunsuz "m. 52" yalnız bu kadar önceki aynı pa
 def _kanun_adi(ad: str) -> str:
     """"Tebligat Kanununun" / "Kanunun" -> "Tebligat Kanunu" (ek atılır)."""
     ad = _tek(ad)
+    if re.search(r"(?:Hakkında|Dair|İlişkin) Kanun(?:unun|un|u)?$", ad):       # "… Hakkında Kanunun" -> "… Hakkında Kanun"
+        return re.sub(r"Kanun(?:unun|un|u)?$", "Kanun", ad)
     return re.sub(r"Kanun(?:unun|un)?$", "Kanunu", ad) if not ad.endswith("Kanunu") else ad
+
+
+def _bagli_adlar(metin: str, bas: int, ad: str) -> tuple[int, tuple[str, ...]]:
+    """"İcra ve İflas Kanunu"nda bağlacın solu da adın parçası olabilir: (en uzun adın başı, uzundan kısaya adlar).
+    "Avukatlık Kanunu ve Tebligat Kanunu", "TBK ve Tebligat Kanunu" yazımında sol taraf ayrı kaynaktır, eklenmez."""
+    adlar = [ad]
+    for _ in range(3):
+        m = _R_AD_SOLU.search(metin[max(0, bas - 200):bas])
+        if not m or "\n\n" in m.group(0):
+            break
+        bas -= len(m.group(0))
+        adlar.insert(0, _tek(m.group(0)) + " " + adlar[0])
+    return bas, tuple(adlar)
 
 
 def _madde_dize(tur1: str | None, tur2: str | None, no: str, harf: str | None) -> str:
@@ -474,7 +497,7 @@ def _devam_atiflari(metin: str, a: MaddeAtfi) -> list[MaddeAtfi]:
             zincir[-1] = dataclasses.replace(onceki, uyarilar=tuple(dict.fromkeys((*onceki.uyarilar, ARALIK_UYARISI))))
         bas = m.start(2)
         zincir.append(MaddeAtfi(_tek(metin[bas:m.end()]), bas, m.end(), a.kanun, f"{onek}{yeni}", m.group(3),
-                                m.group(4), (ARALIK_UYARISI,) if aralik else ()))
+                                m.group(4), (ARALIK_UYARISI,) if aralik else (), a.kisa_adlar, a.yazili_ad))
         pos = m.end()
     return zincir
 
@@ -548,13 +571,16 @@ def madde_atiflari(metin: str) -> list[MaddeAtfi]:
         kanun = _kanun_adi(m.group(1)) if m.group(1) else m.group(2)
         if m.group(1) and kanun.split()[0] in ("Kanun", "Kanunu"):
             continue
-        if m.group(5):
-            madde = _madde_dize(m.group(3), m.group(4), m.group(5), m.group(6))
-            fikra, bent = m.group(7), m.group(8)
+        bas, adlar = _bagli_adlar(metin, m.start(), kanun) if m.group(1) else (m.start(), (kanun,))
+        yazili = _tek(m.group(3)) if m.group(3) and re.search(r",|\s(?:ve|ile|veya)\s", m.group(3)) else None
+        if m.group(6):
+            madde = _madde_dize(m.group(4), m.group(5), m.group(6), m.group(7))
+            fikra, bent = m.group(8), m.group(9)
         else:
-            madde = _madde_dize(m.group(9), None, m.group(10), m.group(11))
-            fikra, bent = m.group(12), m.group(13)
-        bulunan.append(MaddeAtfi(_tek(m.group(0)), m.start(), m.end(), kanun, madde, fikra, bent))
+            madde = _madde_dize(m.group(10), None, m.group(11), m.group(12))
+            fikra, bent = m.group(13), m.group(14)
+        bulunan.append(MaddeAtfi(_tek(metin[bas:m.end()]), bas, m.end(), adlar[0], madde, fikra, bent,
+                                 kisa_adlar=adlar[1:], yazili_ad=yazili))
     for m in _R_MADDE_KISA.finditer(metin):
         if not _kisaltma_mi(m.group(1)):
             continue
@@ -591,9 +617,10 @@ def madde_atiflari(metin: str) -> list[MaddeAtfi]:
                   and "\n\n" not in metin[x.son:m.start()]]
         if not onceki or _taninmayan_kaynak(metin, m.start()):
             continue                                   # "TKHK m.73 ve … Yönetmeliği m.9": 9, TKHK'nin maddesi değil
-        kanun = max(onceki, key=lambda x: x.son).kanun
-        bulunan.append(MaddeAtfi(_tek(m.group(0)), m.start(), m.end(), kanun,
-                                 _madde_dize(m.group(1) or m.group(2), None, m.group(3), m.group(4)), m.group(5), m.group(6)))
+        ana = max(onceki, key=lambda x: x.son)
+        bulunan.append(MaddeAtfi(_tek(m.group(0)), m.start(), m.end(), ana.kanun,
+                                 _madde_dize(m.group(1) or m.group(2), None, m.group(3), m.group(4)), m.group(5), m.group(6),
+                                 kisa_adlar=ana.kisa_adlar, yazili_ad=ana.yazili_ad))
     bulunan = [_fikra_oku(metin, x) for a in bulunan for x in _devam_atiflari(metin, a)]
     bulunan.sort(key=lambda a: (a.bas, -(a.son - a.bas)))
     sonuc: list[MaddeAtfi] = []

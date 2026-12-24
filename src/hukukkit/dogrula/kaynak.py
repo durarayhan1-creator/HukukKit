@@ -15,11 +15,13 @@ bulunamayan kayıt için link ya da künye üretilmez.
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 import time
 from pathlib import Path
 
 from ..daire import kunye_anahtari, kurum_ailesi
+from ..daire import sade as _ad_sade
 from ..hatalar import CozumHatasi, KararHatasi, SorguReddedildi
 from ..mevzuat.kart import AYM_UYARISI
 from ..mevzuat.tipler import madde_turu
@@ -36,6 +38,14 @@ RG_ANA_SAYFA = "https://www.resmigazete.gov.tr/"
 YD_NOTU = "yürürlüğü durdurma notu var; maddeyi resmî PDF'te okuyun"
 BEDESTEN_TURLERI = ("yargitay", "danistay", "istinaf", "yerel")
 _KURUM = {"yargitay": "Yargıtay", "danistay": "Danıştay"}
+
+
+def _ad_tutar(yazili: str, resmi: str) -> bool:
+    """Adlardan birinin bütün sözcükleri öbüründe var mı? Ek ayrımı ("Önlenmesi" / "Önlenmesine") sözcük başıyla geçilir;
+    resmî sayfa uzun adın yalnız ilk satırını verebildiği için aynı sözcükle başlayan kısa resmî ad da tutar."""
+    y, r = ([k for k in (_ad_sade(x)[:4] for x in re.findall(r"\w+", ad) if len(x) > 3) if k != "kanu"] for ad in (yazili, resmi))
+    return not y or not r or set(y) <= set(r) or (y[0] == r[0] and set(r) <= set(y))
+
 
 _R_MADDE_BASI = re.compile(r"\s*(?:EK\s+|GEÇİCİ\s+)?MADDE\s+\d+(?:\s*/\s*[A-Z0-9]+)?\s*[-–—.]*\s*", re.IGNORECASE)
 _R_KALKMA = re.compile(r"(?:(?:Başlığı|Madde\s+başlığı)\s*(?:yla|ile)\s+birlikte\s+)?(?:Mülga|İptal)\b")
@@ -439,6 +449,24 @@ class ResmiKaynak:
         return kanun, None                    # tam ad: istemci resmî aramayla çözer (tam eşleşme; otomatik seçim yok)
 
     def madde(self, atif: MaddeAtfi) -> dict:
+        """`_madde_oku`; bağlaçlı ad ("Tebligat ve Harçlar Kanunu") resmî aramada bulunamazsa kısa adlar da denenir.
+        Kısa adla bulunduysa sonuçta `cozulen_ad` döner. Erişim hatasında kısa ada geçilmez."""
+        ilk = sonuc = self._madde_oku(atif)
+        for ad in atif.kisa_adlar:
+            if not sonuc.get("cozulemedi"):
+                break
+            sonuc = self._madde_oku(dataclasses.replace(atif, kanun=ad))
+            if not sonuc.get("hata"):
+                return {**sonuc, "cozulen_ad": ad}
+        else:
+            if sonuc.get("cozulemedi"):
+                return ilk
+        if atif.yazili_ad and sonuc.get("kanun_adi") and not _ad_tutar(atif.yazili_ad, sonuc["kanun_adi"]):
+            sonuc["uyarilar"] = [*sonuc.get("uyarilar", ()), f"atıfta yazılı ad ({atif.yazili_ad} …) bu numaralı kanunun adıyla "
+                                 "tam tutmuyor; madde numaraya göre denetlendi, atıfın hangi kanuna ait olduğuna bakın"]
+        return sonuc
+
+    def _madde_oku(self, atif: MaddeAtfi) -> dict:
         """Madde sonucu sözlüğü: bulundu, kimlik_tutarli, kimlik_gerekcesi, kanun_adi, kanun_no, sayfa_linki, pdf_linki,
         rg_linki, ilk_satir, durum, fikra_var, alinma_zamani, kaynak, uyarilar, neden; hata varsa "hata" (+ "erisilemedi").
         durum: OKUNDU (madde bulundu, sayfa künyesi atıfla tutuyor), YALNIZ_KÜNYE (sayfa künyesi tutmadı), "" (madde
@@ -463,7 +491,7 @@ class ResmiKaynak:
             belge, _, _ = ist.belge(s.kimlik)
             tutarli, gerekce = ist.kimlik_dogrula(s.kimlik, cozum[1], belge)
         except CozumHatasi as h:
-            d = {"hata": f"kanun çözülemedi: {h}", "erisilemedi": False, "kaynak": "mevzuat.gov.tr"}
+            d = {"hata": f"kanun çözülemedi: {h}", "erisilemedi": False, "kaynak": "mevzuat.gov.tr", "cozulemedi": True}
             self._kanun_hatalari[girdi] = d
             return dict(d)
         except SorguReddedildi as h:

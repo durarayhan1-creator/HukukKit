@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "hukukkit",
   "display_name": "HukukKit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Yargı kararı ve mevzuat arama, atıf doğrulama (Türk hukuku, resmî kaynaklar)",
   "long_description": "Yargıtay, Danıştay, bölge adliye mahkemeleri ve Anayasa Mahkemesi kararlarını ve mevzuat.gov.tr metinlerini resmî kaynaktan arar, okur ve metindeki atıfları doğrular. Her sonuçta resmî bağlantı verir. Çıktıları kullanmadan önce resmî kaynaktan denetleyin.",
   "author": { "name": "Ayhan Durar", "url": "https://github.com/durarayhan1-creator" },

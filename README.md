@@ -66,6 +66,8 @@ Uygulamada yeni bir sohbet açıp sorun:
 
 Uygulama ilk kullanımda izin isteyebilir.
 
+**Antigravity her aramada izin soruyorsa:** İzin penceresindeki satırı `mcp(hukukkit/*)` yapıp her zaman izin verin. Bu kural yalnız HukukKit'in araçlarını kapsar. `mcp(*)` yazmayın; o, bütün MCP sunucularına izin verir. Ayrıntı: [Antigravity izinleri](https://antigravity.google/docs/permissions/).
+
 ## Ne sorabilirsiniz?
 
 - *İşe iadede işverenin fesih sebebini açık ve kesin bildirmemesi konusunda 2024 sonrası Yargıtay kararlarını bul, üçünü oku, bağlantılarıyla özetle.*

@@ -57,6 +57,10 @@ if ($LASTEXITCODE -eq 0) { hukukkit mevzuat madde TBK 344 }
 
 Neyin kurulduğunu ve hangi dosyanın değiştiğini kullanıcıya kısaca yaz. Uygulamayı tamamen kapatıp yeniden açmasını, sonra "HukukKit ile TBK 344'ün metnini getir" yazmasını söyle. Yeni bağlantı bu oturumda görünmeyebilir.
 
+Antigravity kullanılıyorsa şunu da ilet; izin kuralını sen ekleme, kullanıcı kendisi verir:
+
+> Antigravity, HukukKit'in her aracı için ayrı izin sorar. İlk izin penceresinde izin satırını `mcp(hukukkit/*)` yapıp her zaman izin verirseniz yalnız HukukKit'in araçlarına izin vermiş olursunuz, yeniden sorması gerekmez. `mcp(*)` yazmayın; o, bütün MCP sunucularına izin verir.
+
 ## Güncelleme
 
 `uv tool install --reinstall https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip`; ardından uygulama kapatılıp açılır. Yeniden bağlamak gerekmez.

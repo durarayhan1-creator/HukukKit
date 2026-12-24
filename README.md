@@ -14,10 +14,10 @@ HukukKit, Claude'a, ChatGPT'ye ve Gemini'ye Türk hukukunun resmî kaynakların�
 
 | Uygulama | Nasıl bağlanır | Hangi hesapla |
 |---|---|---|
-| **Claude Desktop** (Mac, Windows) | Doğrudan bilgisayarınızda · [kurulum](#claude) | Ücretsiz hesap yeter |
-| **Claude Code** | Doğrudan bilgisayarınızda · [kurulum](#claude) | Ücretli plan ister |
-| **ChatGPT masaüstü uygulaması, Codex** | Doğrudan bilgisayarınızda · [kurulum](#chatgpt) | Bütün planlarda açılıyor; ücretsiz planda MCP'nin açık olduğu belgelerde kesin yazmıyor |
-| **Antigravity** (Google, Gemini modelleriyle) | Doğrudan bilgisayarınızda · [kurulum](#gemini) | Ücretsiz plan yeter |
+| **Claude Desktop** (Mac, Windows) | Doğrudan bilgisayarınızda · [kurulum](#claude-desktop-indir-çift-tıkla) | Ücretsiz hesap yeter |
+| **Claude Code** | Doğrudan bilgisayarınızda · [kurulum](#chatgpt-masaüstü-codex-antigravity-claude-code-yapay-zekâya-kurdurun) | Ücretli plan ister |
+| **ChatGPT masaüstü uygulaması, Codex** | Doğrudan bilgisayarınızda · [kurulum](#chatgpt-masaüstü-codex-antigravity-claude-code-yapay-zekâya-kurdurun) | Bütün planlarda açılıyor; ücretsiz planda MCP'nin açık olduğu belgelerde kesin yazmıyor |
+| **Antigravity** (Google, Gemini modelleriyle) | Doğrudan bilgisayarınızda · [kurulum](#chatgpt-masaüstü-codex-antigravity-claude-code-yapay-zekâya-kurdurun) | Ücretsiz plan yeter |
 | **Gemini CLI** | Doğrudan bilgisayarınızda · [kurulum](#gemini) | Kurumsal lisans ya da ücretli API anahtarı |
 | **claude.ai** (web, telefon) | İnternet adresi ister · [uzaktan kullanım](#web-ve-telefondan-kullanım) | Ücretsiz hesapta bir özel bağlayıcı |
 | **ChatGPT web** | İnternet adresi ister · [uzaktan kullanım](#web-ve-telefondan-kullanım) | Business, Enterprise ve Edu; kişisel planlarda açık olup olmadığı belgelerde net değil |
@@ -27,7 +27,89 @@ Kaynaklar (24.12.2026'da bakıldı): [Claude bağlayıcıları](https://claude.c
 
 ## Kurulum
 
-İki kısa adım var: önce HukukKit'i kurun, sonra kullandığınız uygulamaya bağlayın. Toplamı birkaç dakika sürer.
+Uygulamanızı seçin. İlk iki yolda terminal açmanız gerekmez.
+
+### Claude Desktop: indir, çift tıkla
+
+1. [Son sürüm sayfasından](https://github.com/durarayhan1-creator/hukukkit/releases/latest) `hukukkit.mcpb` dosyasını indirin.
+2. Dosyaya çift tıklayın, açılan pencerede **Install** deyin.
+
+### ChatGPT masaüstü, Codex, Antigravity, Claude Code: yapay zekâya kurdurun
+
+Şu metni kopyalayıp uygulamaya yapıştırın:
+
+```text
+https://github.com/durarayhan1-creator/hukukkit adresindeki HukukKit'i bilgisayarıma kur ve bu uygulamaya bağla.
+Yalnız depodaki docs/YAPAY-ZEKA-ILE-KURULUM.md dosyasının adımlarını izle.
+Her komuttan önce ne yapacağını Türkçe açıkla ve iznimi iste.
+```
+
+Uygulama sizden birkaç kez izin ister. Bitince uygulamayı tamamen kapatıp yeniden açın.
+
+Bu yol, uygulama bilgisayarınızda komut çalıştırabiliyorsa işler. claude.ai, ChatGPT ve Gemini'nin web sayfaları ile telefon uygulamaları bilgisayarınıza program kuramaz. Uygulamanız komut çalıştıramadığını söylerse [terminalden kurun](#terminalden-kurulum).
+
+Gemini modellerini kullanmak için Google'ın masaüstü uygulaması [Antigravity](https://antigravity.google/) gerekir.
+
+### Bilgisayarımda ne değişecek?
+
+- **Kurulan:** HukukKit ve onu çalıştıran ücretsiz [uv](https://docs.astral.sh/uv/) aracı. Yönetici parolası istemez.
+- **Değişen:** Yalnız seçtiğiniz uygulamanın bağlantı ayarı. HukukKit öbür ayarlara dokunmaz, dosyanın önceki hâlini yanına yedekler.
+- **Yapabildiği:** Resmî sitelerde arama yapar, karar ve mevzuat okur. Belgelerinizi değiştirmez. İstediğiniz an [kaldırabilirsiniz](#güncelleme-ve-kaldırma).
+
+### Deneyin
+
+Uygulamada yeni bir sohbet açıp sorun:
+
+> HukukKit ile TBK 344'ün metnini getir.
+
+Uygulama ilk kullanımda izin isteyebilir.
+
+## Ne sorabilirsiniz?
+
+- *İşe iadede işverenin fesih sebebini açık ve kesin bildirmemesi konusunda 2024 sonrası Yargıtay kararlarını bul, üçünü oku, bağlantılarıyla özetle.*
+- *Kira tespit davasında hak ve nesafet indirimi oranı için Yargıtay ne diyor? Aleyhe karar varsa onu da göster.*
+- *HMK 107 hâlâ yürürlükte mi? Değiştiren kanunu Resmî Gazete bağlantısıyla göster.*
+- *Şu dilekçedeki bütün karar ve madde atıflarını HukukKit ile denetle, tutmayanları listele.* (Metni yapıştırın.)
+- *Ortak velayet hakkında Anayasa Mahkemesi'nin bireysel başvuru kararı var mı?*
+
+İyi sonuç almanın üç yolu var. Olayı birkaç anahtar sözcükle anlatın. Önemli gördüğünüz kararın **tam metnini okutun**; özete güvenmeyin. Dilekçe bittiğinde atıfları bir de denetletin.
+
+### Sonuçlardaki etiketler
+
+| Etiket | Anlamı |
+|---|---|
+| **OKUNDU** | Tam metin resmî kaynaktan alındı. |
+| **YALNIZ_KÜNYE** | Karar bulundu ama metni okunamadı ya da künyesi metinle karşılaştırılamadı. Bağlantıdan kendiniz açın. |
+| **ERİŞİLEMEDİ** | Kaynak o an yanıt vermedi. "Karar yok" demek değildir. |
+| **EŞLEŞTİ** / **KISMİ** / **EŞLEŞMEDİ** | Atıf denetiminin sonucu: künye tutuyor / bir kısmı tutuyor / tutmuyor. |
+
+## Güncelleme ve kaldırma
+
+Uygulamanızda "HukukKit'i güncelle" ya da "HukukKit'i kaldır" diyerek de yaptırabilirsiniz. `.mcpb` ile kurduysanız güncellemek için yeni dosyayı indirip çift tıklayın, kaldırmak için Claude'un eklenti ayarlarını kullanın.
+
+Komutla yapmak isterseniz:
+
+Yeni sürüme geçmek için:
+
+```bash
+uv tool install --reinstall https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip
+```
+
+Uygulamayı kapatıp açmanız yeter; yeniden bağlamanıza gerek kalmaz. Yenilikler [değişiklik günlüğünde](CHANGELOG.md).
+
+Kaldırmak için önce bağlantıyı, sonra programı silin (`claude` yerine kendi uygulamanızı yazın):
+
+```bash
+hukukkit kur claude --kaldir
+```
+
+```bash
+uv tool uninstall hukukkit
+```
+
+## Terminalden kurulum
+
+Komut yazmayı tercih edenler için aynı kurulum iki adımdır.
 
 ### 1. HukukKit'i kurun
 
@@ -67,8 +149,6 @@ Bir sürüm numarası çıkıyorsa ilk adım tamam. "Komut bulunamadı" diyorsa 
 hukukkit kur claude
 ```
 
-Terminalle uğraşmak istemezseniz: [son sürüm sayfasından](https://github.com/durarayhan1-creator/hukukkit/releases/latest) `hukukkit.mcpb` dosyasını indirip çift tıklayın, açılan pencerede **Install** deyin. Bu yolda 1. adıma gerek yoktur.
-
 **Claude Code.** Terminalde:
 
 ```bash
@@ -96,53 +176,6 @@ hukukkit kur antigravity
 Kurumsal lisansla ya da ücretli API anahtarıyla Gemini CLI kullanıyorsanız `hukukkit kur gemini-cli` yazın.
 
 > `hukukkit kur`, uygulamanın ayar dosyasına yalnız HukukKit satırlarını ekler, öbür ayarlarınıza dokunmaz ve dosyanın önceki hâlini yanına yedekler. Ne yapacağını önceden görmek için sonuna `--goster`, geri almak için `--kaldir` ekleyin.
-
-### 3. Deneyin
-
-Uygulamada yeni bir sohbet açıp sorun:
-
-> HukukKit ile TBK 344'ün metnini getir.
-
-Uygulama ilk kullanımda izin isteyebilir. HukukKit'in bütün araçları salt okunurdur; hiçbir yere bir şey göndermez, dosyalarınızı değiştirmez.
-
-## Ne sorabilirsiniz?
-
-- *İşe iadede işverenin fesih sebebini açık ve kesin bildirmemesi konusunda 2024 sonrası Yargıtay kararlarını bul, üçünü oku, bağlantılarıyla özetle.*
-- *Kira tespit davasında hak ve nesafet indirimi oranı için Yargıtay ne diyor? Aleyhe karar varsa onu da göster.*
-- *HMK 107 hâlâ yürürlükte mi? Değiştiren kanunu Resmî Gazete bağlantısıyla göster.*
-- *Şu dilekçedeki bütün karar ve madde atıflarını HukukKit ile denetle, tutmayanları listele.* (Metni yapıştırın.)
-- *Ortak velayet hakkında Anayasa Mahkemesi'nin bireysel başvuru kararı var mı?*
-
-İyi sonuç almanın üç yolu var. Olayı birkaç anahtar sözcükle anlatın. Önemli gördüğünüz kararın **tam metnini okutun**; özete güvenmeyin. Dilekçe bittiğinde atıfları bir de denetletin.
-
-### Sonuçlardaki etiketler
-
-| Etiket | Anlamı |
-|---|---|
-| **OKUNDU** | Tam metin resmî kaynaktan alındı. |
-| **YALNIZ_KÜNYE** | Karar bulundu ama metni okunamadı ya da künyesi metinle karşılaştırılamadı. Bağlantıdan kendiniz açın. |
-| **ERİŞİLEMEDİ** | Kaynak o an yanıt vermedi. "Karar yok" demek değildir. |
-| **EŞLEŞTİ** / **KISMİ** / **EŞLEŞMEDİ** | Atıf denetiminin sonucu: künye tutuyor / bir kısmı tutuyor / tutmuyor. |
-
-## Güncelleme ve kaldırma
-
-Yeni sürüme geçmek için:
-
-```bash
-uv tool install --reinstall https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip
-```
-
-Uygulamayı kapatıp açmanız yeter; yeniden bağlamanıza gerek kalmaz. `.mcpb` ile kurduysanız yeni dosyayı indirip çift tıklayın. Yenilikler [değişiklik günlüğünde](CHANGELOG.md).
-
-Kaldırmak için önce bağlantıyı, sonra programı silin (`claude` yerine kendi uygulamanızı yazın):
-
-```bash
-hukukkit kur claude --kaldir
-```
-
-```bash
-uv tool uninstall hukukkit
-```
 
 ## Web ve telefondan kullanım
 

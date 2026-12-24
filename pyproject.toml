@@ -1,0 +1,37 @@
+[project]
+name = "hukukkit"
+version = "1.0.0"
+description = "Yargı kararı ve mevzuat arama, atıf doğrulama (Claude, ChatGPT ve Gemini için MCP sunucusu)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-HukukKit-Ucretsiz-Kullanim"
+license-files = ["LICENSE"]
+authors = [{ name = "Ayhan Durar" }]
+keywords = ["hukuk", "yargıtay", "danıştay", "içtihat", "mevzuat", "mcp"]
+classifiers = [
+    "Intended Audience :: Legal Industry",
+    "Natural Language :: Turkish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Private :: Do Not Upload",
+]
+dependencies = [
+    "certifi>=2024.2.2",     # TLS kök sertifikaları (python.org Python'unda varsayılan depo boş olabiliyor)
+    "pypdf>=4.0,<7",         # mevzuat PDF yedek yolu (HTML yolu kullanılamazsa)
+]
+
+[project.urls]
+Depo = "https://github.com/durarayhan1-creator/hukukkit"
+
+[project.scripts]
+hukukkit = "hukukkit.cli:main"
+hukukkit-karar = "hukukkit.mcp.komut:karar_main"
+hukukkit-mevzuat = "hukukkit.mcp.komut:mevzuat_main"
+hukukkit-dogrula = "hukukkit.mcp.komut:dogrula_main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hukukkit"

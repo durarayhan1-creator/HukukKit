@@ -1,0 +1,48 @@
+{
+  "_aciklama": "karar_ara kol sınıflama sözlüğü (karar.kol). Sabit daire numarası İÇERMEZ. Kanun adı/numarası yalnız sorgu sınıflama işaretidir; atıf ya da doğrulama dayanağı değildir. Terimler sorguda sözcük başı sınırıyla, büyük/küçük harf ve Türkçe karakter duyarsız aranır (çekim ekleri kabul edilir: 'kira' -> 'kiranın'). Yeni terim eklemek için ilgili listeye yazın. usul: usul kanunu adı/kısaltması/numarası (en güçlü işaret, 3 puan); dava_turu: dava/suç/işlem türü sözcükleri (1 puan); aym: Anayasa Mahkemesi işaretleri (kol belirlemez, kartta not olur); karsi_gorus: karşı görüş sorgusunda konu sorgusuna eklenen ters sonuç/ret terimleri (kol başına, en çok iki terim kullanılır); zenginlestirme: isteğe bağlı ek sorgular (anahtar sorguda geçerse değerler ek sorgu olur).",
+  "usul": {
+    "hukuk": ["HMK", "6100", "hukuk muhakemeleri kanunu", "HUMK", "1086", "İİK", "2004", "icra ve iflas"],
+    "ceza": ["CMK", "5271", "ceza muhakemesi kanunu", "CMUK", "1412", "TCK", "5237", "türk ceza kanunu"],
+    "idare": ["İYUK", "2577", "idari yargılama usulü"],
+    "vergi": ["VUK", "213", "vergi usul kanunu", "6183", "amme alacakları", "AATUHK"]
+  },
+  "dava_turu": {
+    "hukuk": ["kira", "tahliye", "kiracı", "kiraya veren", "boşanma", "nafaka", "velayet", "tazminat", "alacak",
+              "işçilik", "kıdem", "ihbar", "işe iade", "miras", "tenkis", "muris", "tapu", "ortaklığın giderilmesi",
+              "itirazın iptali", "menfi tespit", "istirdat", "tapu iptal", "tescil", "el atma", "müdahalenin men",
+              "elatmanın önlenmesi", "kamulaştırmasız el atma", "sözleşme", "ayıplı", "tüketici", "sigorta",
+              "trafik kazası", "haksız fiil", "vekalet ücreti", "kat mülkiyeti", "ecrimisil", "tespit davası",
+              "hukuk dairesi", "hukuk genel kurulu", "nişan", "evlat edinme", "soybağı", "babalık", "çek", "bono",
+              "kambiyo", "iflas", "konkordato", "itirazın kaldırılması", "şirket", "ortaklık", "marka", "patent"],
+    "ceza": ["kasten", "taksirle", "yaralama", "öldürme", "hırsızlık", "dolandırıcılık", "yağma", "tehdit",
+             "hakaret", "cinsel", "uyuşturucu", "sanık", "suç", "suçu", "beraat", "mahkumiyet", "tutuklama",
+             "hükmün açıklanmasının geri bırakılması", "HAGB", "zimmet", "rüşvet", "irtikap", "kaçakçılık",
+             "silahlı", "örgüt", "kovuşturma", "soruşturma", "şikayet", "uzlaştırma", "ceza dairesi",
+             "ceza genel kurulu", "müşteki", "katılan", "iddianame", "zamanaşımı nedeniyle düşme", "ağır ceza"],
+    "idare": ["imar", "imar planı", "idari işlem", "idari para cezası", "yürütmenin durdurulması", "tam yargı",
+              "iptal davası", "memur", "disiplin", "atama", "ruhsat", "yapı ruhsatı", "encümen", "belediye",
+              "ihale", "kamu ihale", "öğrenci", "sınav", "göreve iade", "idare mahkemesi", "danıştay",
+              "bölge idare", "idari dava", "kamu görevlisi", "657", "plan değişikliği"],
+    "vergi": ["vergi", "tarhiyat", "vergi ziyaı", "vergi cezası", "KDV", "katma değer", "gelir vergisi",
+              "kurumlar vergisi", "ödeme emri", "vergi mahkemesi", "sahte fatura", "resen tarh", "uzlaşma",
+              "gümrük vergisi", "damga vergisi", "emlak vergisi", "vergi dava"]
+  },
+  "aym": ["bireysel başvuru", "norm denetimi", "iptal başvurusu", "itiraz yoluyla", "anayasaya aykırılık",
+          "anayasa mahkemesi", "AYM", "hak ihlali", "ihlal kararı", "adil yargılanma hakkı", "mülkiyet hakkı",
+          "ifade özgürlüğü", "özel hayata saygı"],
+  "karsi_gorus": {
+    "hukuk": ["davanın reddine", "bozulmasına"],
+    "ceza": ["beraatine", "bozulmasına"],
+    "idare": ["davanın reddine", "bozulmasına"],
+    "vergi": ["davanın reddine", "bozulmasına"],
+    "belirsiz": ["reddine", "bozulmasına"],
+    "aym": ["ihlal edilmediğine", "kabul edilemez"]
+  },
+  "zenginlestirme": {
+    "kira tespit": ["kira bedelinin tespiti"],
+    "kasten yaralama": ["yaralama suçu"],
+    "imar planı iptal": ["imar planı değişikliği"],
+    "işe iade": ["feshin geçersizliği"],
+    "kamulaştırmasız el atma": ["hukuki el atma"]
+  }
+}

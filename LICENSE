@@ -1,0 +1,59 @@
+HukukKit Ücretsiz Kullanım Lisansı
+Sürüm 1.0 (24 Aralık 2026)
+
+Telif hakkı © 2026 Ayhan Durar. Bütün hakları saklıdır.
+
+Bu metinde "Yazılım", HukukKit'in kaynak kodunu, paketlenmiş biçimlerini, belgelerini ve hak sahibinin yayımladığı yeni
+sürümlerini; "Hak Sahibi" Ayhan Durar'ı anlatır. Yazılımı kuran ya da kullanan kişi bu koşulları kabul etmiş sayılır.
+
+1. Serbest olan kullanım
+   Herkes Yazılımı olduğu gibi, ücretsiz kurabilir ve kullanabilir. Kişisel kullanım da mesleki kullanım da (büroda,
+   şirkette ya da kurumda, ücretli hukuki iş yürütürken kullanmak dahil) serbesttir. Yazılımla üretilen dilekçe, kart,
+   liste ve öbür çıktılar kullanıcıya aittir; bu lisans onları sınırlamaz.
+
+2. Kurulum ve kullanımın gerektirdiği kopyalar
+   Yazılımı indirmek, kendi bilgisayarına ya da yalnız kendisinin veya kendi bürosunun, şirketinin ya da kurumunun
+   kullandığı bir sunucuya kurmak, belleğe almak, önbelleğe yazmak, güncellemek ve kendi kullanımı için yedeklemek
+   1. maddedeki iznin içindedir. Yazılımın sunduğu ayarları ve seçenekleri değiştirmek "değiştirme" sayılmaz.
+
+3. Yazılı izne bağlı olanlar
+   Hak Sahibinin önceden verilmiş yazılı izni olmadan:
+   a) Yazılım ya da bir bölümü çoğaltılıp başkasına verilemez, yayımlanamaz, başka bir depoya, paket dizinine ya da
+      siteye yüklenemez, başka bir ürünün içinde dağıtılamaz;
+   b) Yazılım değiştirilemez, uyarlanamaz; değiştirilmiş ya da türetilmiş biçimleri dağıtılamaz;
+   c) Yazılım satılamaz, kiralanamaz, alt lisansla verilemez;
+   d) Yazılım üçüncü kişilere ücretli bir hizmet olarak ya da ücretli bir hizmetin parçası olarak barındırılıp
+      sunulamaz. Avukatın Yazılımı kendi hukuki işinde kullanması ve kendi kullanımı için uzaktan erişilen bir kurulum
+      çalıştırması bu yasağın dışındadır;
+   e) Telif hakkı bildirimi ve bu lisans metni kaldırılamaz ya da değiştirilemez.
+   Yazılımın resmî deposunun bağlantısını paylaşmak serbesttir.
+
+4. GitHub'daki haklar
+   Yazılım GitHub'da herkese açık bir depoda bulunduğu sürece, GitHub Hizmet Koşulları'nın GitHub kullanıcılarına
+   tanıdığı, içeriği GitHub üzerinden görüntüleme ve GitHub'ın kendi işlevleriyle çatallama (fork) hakkı saklıdır. Bu
+   hak GitHub hizmetiyle sınırlıdır; 3. maddedeki işlemler için ayrıca izin vermez. Bu işlevlerle Hak Sahibine
+   değişiklik önerisi göndermek serbesttir.
+
+5. Üçüncü taraf bileşenler
+   Kurulum sırasında ayrıca indirilen kütüphaneler kendi lisanslarına bağlıdır; bu lisans onlardan doğan hakları
+   daraltmaz. Emredici hukuk kurallarının kullanıcıya tanıdığı haklar saklıdır.
+
+6. Garanti yoktur
+   Yazılım "olduğu gibi" sunulur. Doğruluğu, eksiksizliği, güncelliği, kesintisiz çalışacağı ya da belirli bir amaca
+   uygun olduğu konusunda açık ya da örtülü hiçbir garanti verilmez. Yazılım hukuki danışmanlık vermez; çıktıları
+   resmî kaynaktan denetlemek ve kullanmaya karar vermek kullanıcının sorumluluğundadır.
+
+7. Sorumluluğun sınırı
+   Hukukun izin verdiği en geniş ölçüde Hak Sahibi, Yazılımın kullanılmasından ya da kullanılamamasından doğan hak
+   kaybı, süre kaçırma, veri kaybı, kazanç kaybı ve doğrudan ya da dolaylı öbür zararlardan sorumlu değildir.
+
+8. Sona erme
+   Bu koşullara aykırı davranan kişinin lisansı kendiliğinden sona erer; kişi Yazılımı kullanmayı bırakır ve
+   kopyalarını siler. Aykırılık, öğrenilmesinden sonraki 30 gün içinde giderilirse lisans yeniden geçerli olur.
+
+9. İzin istekleri
+   3. maddedeki işlemler için izin istekleri resmî depo üzerinden iletilir:
+   https://github.com/durarayhan1-creator/hukukkit
+
+10. Uygulanacak hukuk
+    Bu lisansa Türk hukuku uygulanır.

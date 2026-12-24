@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.4",
+  "name": "hukukkit",
+  "display_name": "HukukKit",
+  "version": "1.0.0",
+  "description": "Yargı kararı ve mevzuat arama, atıf doğrulama (Türk hukuku, resmî kaynaklar)",
+  "long_description": "Yargıtay, Danıştay, bölge adliye mahkemeleri ve Anayasa Mahkemesi kararlarını ve mevzuat.gov.tr metinlerini resmî kaynaktan arar, okur ve metindeki atıfları doğrular. Her sonuçta resmî bağlantı verir. Çıktıları kullanmadan önce resmî kaynaktan denetleyin.",
+  "author": { "name": "Ayhan Durar", "url": "https://github.com/durarayhan1-creator" },
+  "repository": { "type": "git", "url": "https://github.com/durarayhan1-creator/hukukkit" },
+  "license": "LicenseRef-HukukKit-Ucretsiz-Kullanim",
+  "keywords": ["hukuk", "yargıtay", "danıştay", "içtihat", "mevzuat"],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/hukukkit/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "hukukkit", "mcp"]
+    }
+  },
+  "tools": [
+    { "name": "karar_ara", "description": "Konuya ya da esas/karar numarasına göre yargı kararı arar" },
+    { "name": "karar_getir", "description": "Bir kararın tam metnini getirir" },
+    { "name": "mevzuat_madde", "description": "Bir kanun maddesinin güncel resmî metnini getirir" },
+    { "name": "mevzuat_kart", "description": "Bir ya da birkaç madde için kaynak kartı çıkarır" },
+    { "name": "degisiklik_koprusu", "description": "Maddeyi değiştiren kanunları ve Resmî Gazete bağlantılarını gösterir" },
+    { "name": "dogrula", "description": "Metindeki karar ve madde atıflarını resmî kaynakla karşılaştırır" },
+    { "name": "atif_listesi", "description": "Oturumda okunan kaynakların listesini çıkarır" }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "python": ">=3.11" }
+  }
+}

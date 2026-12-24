@@ -1,0 +1,7 @@
+.git/
+.github/
+.venv/
+tests/
+dist/
+*.mcpb
+gemini-extension.json

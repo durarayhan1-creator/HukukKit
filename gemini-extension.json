@@ -1,0 +1,11 @@
+{
+  "name": "hukukkit",
+  "version": "1.0.0",
+  "description": "Yargı kararı ve mevzuat arama, atıf doğrulama (Türk hukuku, resmî kaynaklar)",
+  "mcpServers": {
+    "hukukkit": {
+      "command": "uv",
+      "args": ["run", "--directory", "${extensionPath}", "hukukkit", "mcp"]
+    }
+  }
+}

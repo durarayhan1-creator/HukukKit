@@ -230,6 +230,7 @@ Aşağıdaki örnek Cloudflare hızlı tünelle yapılır.
 | `uv` ya da `hukukkit` bulunamadı | Terminali kapatıp açın. Sürerse `uv tool update-shell` yazıp yeniden açın. |
 | Uygulama HukukKit'i görmüyor | Uygulamayı tamamen kapatıp açın (pencereyi kapatmak yetmez). Sonra `hukukkit kur claude` komutunu yeniden çalıştırın; "zaten ekli" diyorsa ayar yerindedir. |
 | "ayar dosyası geçerli JSON/TOML değil" | Dosya daha önce elle bozulmuş. HukukKit böyle bir dosyaya dokunmaz; iletide yazan dosyayı düzeltin ya da adını değiştirip komutu yineleyin. |
+| Yapay zekâya kurdururken `Could not resolve host` | Codex ve ChatGPT masaüstü, komutları [varsayılan olarak internete kapalı](https://learn.chatgpt.com/docs/agent-approvals-security) çalıştırır. "Bu komut için ağ izni iste" yazın, çıkan isteği onaylayın. |
 | ERİŞİLEMEDİ, "çok fazla istek" | Resmî site kısa süreliğine sınır koymuştur. Birkaç dakika bekleyin; arka arkaya denemek süreyi uzatır. |
 | "doğrulama gerekiyor (CAPTCHA)" | Site insan doğrulaması istiyor. HukukKit bunu aşmaz. Sayfayı tarayıcıda kendiniz açın ya da daha sonra deneyin. |
 | Yapay zekâ HukukKit'i kullanmadan cevap veriyor | Soruya "HukukKit ile" diye başlayın ve kararın bağlantısını isteyin. Bağlantısı olmayan karara güvenmeyin. |

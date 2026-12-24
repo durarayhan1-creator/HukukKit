@@ -7,6 +7,7 @@ Bu sayfa, kullanıcının "HukukKit'i kur" dediği yapay zekâ uygulaması için
 - Yalnız bu sayfadaki adımları uygula. Her komuttan önce ne yapacağını Türkçe, tek cümleyle söyle ve kullanıcının iznini iste.
 - `sudo` ya da yönetici yetkisi kullanma, güvenlik ayarı değiştirme. Uygulamanın ayar dosyasını elle düzenleme; bunu `hukukkit kur` yapar ve önce yedek alır.
 - Bir adım hata verirse dur, iletiyi olduğu gibi göster. Başka kaynaktan ya da başka yolla kurmayı deneme.
+- Depoyu klonlama; kurulum için gerekmez. 2. ve 3. adımdaki indirme komutları internet, 4. adım da uygulamanın ayar dosyasına yazma izni ister. Korumalı alanda (sandbox) çalışıyorsan bu komutları baştan kullanıcı onayıyla, korumalı alanın dışında çalıştırmayı iste. `Could not resolve host` ya da `Operation not permitted` hatası çoğunlukla bu iznin eksik olduğunu gösterir: aynı komut için izin iste, bir kez yinele.
 - Bu bilgisayarda komut çalıştıramıyorsan bunu söyle ve kullanıcıyı [README](../README.md#kurulum)'deki yollara yönlendir.
 
 ## Adımlar

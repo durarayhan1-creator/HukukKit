@@ -4,39 +4,58 @@ Bu sayfa, kullanıcının "HukukKit'i kur" dediği yapay zekâ uygulaması için
 
 ## Uyulacak kurallar
 
-- Yalnız bu sayfadaki adımları uygula. Her komuttan önce ne yapacağını Türkçe, tek cümleyle söyle ve kullanıcının iznini iste.
-- `sudo` ya da yönetici yetkisi kullanma, güvenlik ayarı değiştirme. Uygulamanın ayar dosyasını elle düzenleme; bunu `hukukkit kur` yapar ve önce yedek alır.
-- Bir adım hata verirse dur, iletiyi olduğu gibi göster. Başka kaynaktan ya da başka yolla kurmayı deneme.
-- Depoyu klonlama; kurulum için gerekmez. 2. ve 3. adımdaki indirme komutları internet, 4. adım da uygulamanın ayar dosyasına yazma izni ister. Korumalı alanda (sandbox) çalışıyorsan bu komutları baştan kullanıcı onayıyla, korumalı alanın dışında çalıştırmayı iste. `Could not resolve host` ya da `Operation not permitted` hatası çoğunlukla bu iznin eksik olduğunu gösterir: aynı komut için izin iste, bir kez yinele.
+- **Tek onay al.** Başlamadan önce aşağıdaki açıklamayı kullanıcıya göster ve bir kez "Başlayayım mı?" diye sor. Onay gelince kurulumu ara vermeden bitir, adım adım yeniden sorma.
+- Onay yalnız bu sayfadaki işlemleri kapsar. Bunların dışında bir şey gerekirse dur ve sor.
+- Uygulamanın kendi izin penceresi çıkarsa kullanıcı onaylar. Bu pencereyi atlatmaya ya da izin ayarlarını gevşetmeye çalışma.
+- `sudo` ya da yönetici yetkisi kullanma. Uygulamanın ayar dosyasını elle düzenleme; bunu `hukukkit kur` yapar ve önce yedek alır. Depoyu klonlama, gerekmez.
+- Hata çıkarsa dur, iletiyi olduğu gibi göster. Başka kaynaktan ya da başka yolla kurmayı deneme.
 - Bu bilgisayarda komut çalıştıramıyorsan bunu söyle ve kullanıcıyı [README](../README.md#kurulum)'deki yollara yönlendir.
 
-## Adımlar
+## 1. Kullanıcıya göster ve bir kez sor
 
-1. **HukukKit kurulu mu?** `hukukkit --version` çalıştır. Sürüm numarası çıkarsa 4. adıma geç.
-2. **uv kurulu mu?** HukukKit'i kuran ücretsiz araçtır. `uv --version` hata verirse şunu çalıştır ([resmî anlatım](https://docs.astral.sh/uv/getting-started/installation/)):
-   - Mac ve Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-   - Windows: `winget install --id=astral-sh.uv -e`
+> HukukKit'i kurmak için şunları yapacağım:
+>
+> - **İnternetten indirme:** HukukKit'i GitHub'daki deposundan indireceğim. Bilgisayarınızda yoksa onu çalıştıran ücretsiz uv aracı (astral.sh) ve Python da inecek.
+> - **Kurma:** Hepsi yalnız sizin kullanıcı klasörünüze kurulacak, uv terminalin komut yoluna eklenecek. Yönetici parolası gerekmez.
+> - **Bağlama:** Bu uygulamanın ayar dosyasına HukukKit'i ekleyeceğim. Öbür ayarlarınız değişmez.
+> - **Deneme:** TBK 344'ün metnini mevzuat.gov.tr'den getireceğim.
+>
+> İstediğiniz zaman kaldırabilirsiniz. Uygulama ayrıca bir izin penceresi açarsa onaylamanız gerekir. Başlayayım mı?
 
-   Komut hemen bulunmazsa yeni bir terminal oturumu aç.
-3. **HukukKit'i kur:**
+## 2. Kurulumu tek komutla yap
 
-   ```bash
-   uv tool install https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip
-   ```
+Aşağıdaki bloğu bölmeden, tek komut olarak çalıştır; böylece uygulama da olabildiğince az izin sorar. Komut internete çıkar ve çalışma klasörünün dışına yazar. Korumalı alanda (sandbox) çalışıyorsan bu izni baştan iste. `Could not resolve host` ya da `Operation not permitted` hatası çoğunlukla bu iznin eksik olduğunu gösterir: izin iste, bir kez yinele.
 
-   `hukukkit` komutu bulunamazsa `uv tool update-shell` çalıştır ve yeni bir terminal oturumu aç.
-4. **Uygulamaya bağla.** Kullanıcının uygulamasına uyan tek satırı seç. İlk üçünü önce sonuna `--goster` ekleyerek çalıştır, değişecek dosyayı kullanıcıya göster, onay alınca `--goster` olmadan yinele.
+Bloktaki `chatgpt` sözcüğünü kullanıcının uygulamasına göre seç: ChatGPT masaüstü ve Codex için `chatgpt`, Antigravity için `antigravity`, Claude Desktop için `claude`.
 
-   | Uygulama | Komut |
-   |---|---|
-   | ChatGPT masaüstü, Codex | `hukukkit kur chatgpt` |
-   | Antigravity | `hukukkit kur antigravity` |
-   | Claude Desktop | `hukukkit kur claude` |
-   | Claude Code | `claude mcp add --scope user hukukkit -- hukukkit mcp` |
+**Mac ve Linux:**
 
-5. **Bitir.** Kullanıcıya uygulamayı tamamen kapatıp yeniden açmasını, sonra "HukukKit ile TBK 344'ün metnini getir" yazmasını söyle. Yeni bağlantı bu oturumda görünmeyebilir. Bağlantıyı beklemeden denemek için `hukukkit mevzuat madde TBK 344` çalıştır.
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+{ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh; } &&
+uv tool install https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip &&
+hukukkit kur chatgpt &&
+hukukkit mevzuat madde TBK 344
+```
 
-Sonunda neyin kurulduğunu ve hangi dosyanın değiştiğini kullanıcıya kısaca yaz.
+**Windows (PowerShell):**
+
+```powershell
+$env:Path = "$HOME\.local\bin;$env:Path"
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
+uv tool install https://github.com/durarayhan1-creator/hukukkit/archive/refs/heads/main.zip
+if ($LASTEXITCODE -eq 0) { hukukkit kur chatgpt }
+if ($LASTEXITCODE -eq 0) { hukukkit mevzuat madde TBK 344 }
+```
+
+**Claude Code** kullanılıyorsa `hukukkit kur chatgpt` yerine şunu yaz:
+
+- Mac ve Linux: `claude mcp add --scope user hukukkit -- "$HOME/.local/bin/hukukkit" mcp`
+- Windows: `claude mcp add --scope user hukukkit -- "$HOME\.local\bin\hukukkit.exe" mcp`
+
+## 3. Bitir
+
+Neyin kurulduğunu ve hangi dosyanın değiştiğini kullanıcıya kısaca yaz. Uygulamayı tamamen kapatıp yeniden açmasını, sonra "HukukKit ile TBK 344'ün metnini getir" yazmasını söyle. Yeni bağlantı bu oturumda görünmeyebilir.
 
 ## Güncelleme
 

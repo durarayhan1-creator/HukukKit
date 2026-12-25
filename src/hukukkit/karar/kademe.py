@@ -31,7 +31,8 @@ bireysel başvuru kaydında üretilir.
 İçtihat izi: aynı daire/kurul (künyeden) ve aynı aramada (aynı konu) ALAKALI ya da KISMEN bulunan kararlar eskiden
 yeniye tek satırlık seri olur (tarih, daire, ana sonuç; aynı tarihliler "aynı gün" olarak yan yana). "Aynı dairede
 sonuç değişimi" uyarısı yalnız FARKLI tarihli kararların ana sonuç YÖNÜ değişirse verilir (tek sözlük:
-ANA_SONUC_YONU; ret/onama ↔ kabul/bozma). Usul sonuçları (GÖNDERME, DİRENME, İADE, …) seride "[usul]" olarak görünür,
+ANA_SONUC_YONU; ret ↔ kabul/bozma, onama ↔ bozma/kaldırma). Onama davanın reddi demek değildir: onanan kararın yönü
+bilinmediği için onama, ret ve kabulle karşılaştırılmaz. Usul sonuçları (GÖNDERME, DİRENME, İADE, …) seride "[usul]" olarak görünür,
 karşılaştırmaya girmez; iki yanındaki kayıtlar usul kaydı yokmuş gibi karşılaştırılır. "Üst kademede daha yeni
 karar" yalnız aynı kolun üst kademesi için (ust_kademe_mi; kol ve kademe künyeden), AYM için ayrı "AYM'de daha yeni
 karar" uyarısı (yalnız tarih karşılaştırması). Bunlar değerlendirme değildir.
@@ -241,9 +242,33 @@ def _diger_ifadesi(bolum: str) -> str | None:
 
 
 
+_R_KARSI_OY = re.compile(r"(?:\(?(?:x+|\*+)\)?\s*)?(?:karsi ?oy|muhalefet serhi|ayrisik oy|azlik oyu|ek gerekce|"
+                         r"degisik gerekce|farkli gerekce)")
+_R_KARSI_OY_SATIR_ICI = re.compile(r"(?<![\w])(?:KARŞI\s?OY|MUHALEFET ŞERHİ|AYRIŞIK OY|AZLIK OYU)(?![\w])")
+
+
+def _karsi_oysuz(metin: str) -> str:
+    """Hüküm başlığından sonra gelen karşı oy / ek ya da değişik gerekçe bölümü atılır: oradaki "SONUÇ" kararın sonucu
+    değildir. Başlık ayrı satırda ya da (tek satıra inmiş metinde) büyük harfle yazılı olmalıdır."""
+    ilk = min((m.start() for r in (_R_HUKUM_SATIR, _R_HUKUM) for m in r.finditer(metin)), default=None)
+    if ilk is None:
+        return metin
+    konum = 0
+    for satir in metin.splitlines(keepends=True):
+        s = satir.strip()
+        if konum > ilk and s and len(s) <= 70 and not s.endswith((",", ";")) and not s[0].islower():
+            t = sade(s)
+            if _R_KARSI_OY.match(t) and "oycoklugu" not in t:
+                return metin[:konum]
+        konum += len(satir)
+    m = _R_KARSI_OY_SATIR_ICI.search(metin, ilk + 1)
+    return metin[:m.start()] if m else metin
+
+
 def hukum_bolumu(metin: str) -> str:
     """Hüküm bölümü: son "SONUÇ:"/"HÜKÜM:"/"KARAR:" başlığından sonrası (en çok 4000 karakter); başlık yoksa son hüküm
     cümleleri (metnin son kısmı)."""
+    metin = _karsi_oysuz(metin)
     son = None
     for m in _R_HUKUM_SATIR.finditer(metin):
         son = m
@@ -323,13 +348,15 @@ def ilk_sonuc(sonuc: str | None) -> str | None:
 
 
 # ------------------------------------------------------------------ içtihat izi
-# Ana sonuç yönü (TEK sözlük). Yalnız YON_RET ↔ YON_KABUL değişimi uyarı üretir; YON_USUL seride gösterilir ama
+# Ana sonuç yönü (TEK sözlük). Uyarı üreten değişimler: YON_RET ↔ YON_KABUL ve YON_ONAMA ↔ BOZMA/KALDIRMA; YON_USUL seride gösterilir ama
 # karşılaştırılmaz; sözlükte olmayan sonuç (ör. "DİĞER: …", ayıklanamayan) da karşılaştırılmaz.
-YON_RET = "ret/onama"          # davayı/istemi reddeden, kararı onayan
+YON_RET = "ret"                # davayı/istemi reddeden
+YON_ONAMA = "onama"            # kararı onayan; onanan kararın kabul mü ret mi olduğu buradan bilinmez
 YON_KABUL = "kabul/bozma"      # bozan, kaldıran, davayı/istemi kabul eden (kısmen dahil)
 YON_USUL = "usul"
 ANA_SONUC_YONU = {
-    **dict.fromkeys(("ONAMA", "DÜZELTİLEREK ONAMA", "RET", "BERAAT", "İHLAL YOK", "İPTAL TALEBİNİN REDDİ",
+    **dict.fromkeys(("ONAMA", "DÜZELTİLEREK ONAMA"), YON_ONAMA),
+    **dict.fromkeys(("RET", "BERAAT", "İHLAL YOK", "İPTAL TALEBİNİN REDDİ",
                      "ANAYASAYA AYKIRI DEĞİL"), YON_RET),
     **dict.fromkeys(("BOZMA", "KABUL", "KISMEN KABUL", "KISMEN RET", "KALDIRMA", "MAHKÛMİYET", "İPTAL", "KISMEN İPTAL",
                      "İHLAL"), YON_KABUL),
@@ -338,8 +365,21 @@ ANA_SONUC_YONU = {
 }
 
 
+_BOZAN = ("BOZMA", "KALDIRMA")
+
+
+def _karsit(a: str, b: str) -> bool:
+    """İki ana sonuç etiketi karşılaştırılabilir ve ters yönde mi."""
+    for x, y in ((a, b), (b, a)):
+        if ANA_SONUC_YONU[x] == YON_RET and ANA_SONUC_YONU[y] == YON_KABUL:
+            return True
+        if ANA_SONUC_YONU[x] == YON_ONAMA and y in _BOZAN:
+            return True
+    return False
+
+
 def sonuc_yonu(sonuc: str | None) -> str | None:
-    """Kart değerindeki ana sonucun yönü (YON_RET | YON_KABUL | YON_USUL); ayıklanamayan ya da sözlük dışı: None."""
+    """Kart değerindeki ana sonucun yönü (YON_RET | YON_ONAMA | YON_KABUL | YON_USUL); ayıklanamayan ya da sözlük dışı: None."""
     return ANA_SONUC_YONU.get(ilk_sonuc(sonuc))
 
 
@@ -432,14 +472,14 @@ def ictihat_izi(kartlar, siniflar=("ALAKALI", "KISMEN")) -> dict:
             ana: list[str] = []
             for k in ks:
                 yon = sonuc_yonu(k.karar_sonucu)
-                if yon in (YON_RET, YON_KABUL):
+                if yon in (YON_RET, YON_ONAMA, YON_KABUL):
                     yonler.add(yon)
                     etiket = ilk_sonuc(k.karar_sonucu)
                     if etiket not in ana:
                         ana.append(etiket)
             if not yonler:
                 continue
-            if onceki and onceki[1] != yonler:
+            if onceki and onceki[1] != yonler and any(_karsit(x, y) for x in onceki[2] for y in ana):
                 uyarilar.append(f"aynı dairede sonuç değişimi: {_gun(onceki[0])} {' / '.join(onceki[2])} → "
                                 f"{_gun(g)} {' / '.join(ana)} (yalnız ana sonuç yönü karşılaştırıldı)")
             onceki = (g, yonler, ana)

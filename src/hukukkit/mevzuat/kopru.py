@@ -35,6 +35,8 @@ EN_COK_ALINTI = 4000         # tek hüküm alıntısı üst sınırı (aşılır
 TARAMA_GUN = 20             # künyede RG tarihi yoksa kabul tarihinden sonra taranacak gün
 EN_COK_TARAMA = 25          # bir kartta tarama için en çok günlük sayfa isteği
 BASLIK = "DEĞİŞİKLİK KÖPRÜSÜ"
+ESKI_METIN_UYARISI = ("Gösterilen metin bugün yürürlükte olandır. Araç maddenin eski hâlini vermez; olay değişiklikten önceyse "
+                      "o günkü metne ve geçiş hükmüne ayrıca bakın.")
 
 _TURLER = r"(?P<tur>[Dd]eğişik|[Ee]k|[Mm]ülga|İptal|iptal|[Yy]eniden\s+düzenleme)"
 _R_ETIKET_BASI = re.compile(r"\((?:(?P<onek>Başlığı(?:yla|\s+ile)\s+[Bb]irlikte)\s+)?" + _TURLER + r"\b(?P<nitelik>[^():]{0,60}):")
@@ -285,6 +287,7 @@ class KopruKarti:
             "kanun": {"ad": self.ana_ad, "numara": self.ana_no, "kisaltma": self.kisaltma},
             "madde": {"etiket": self.madde_etiketi, "fikra": self.fikra, "kenar_basligi": self.kenar_basligi,
                       "bulundu": self.madde_bulundu, "metin": self.madde_metni},
+            "eski_metin_uyarisi": ESKI_METIN_UYARISI if self.etiketler and self.madde_metni is not None else "",
             "etiketler": [e.sozluk() for e in self.etiketler],
             "degistiren": None if (d := self.degistiren) is None else {
                 "kanun": d.kanun, "ad": d.ad, "kabul_tarihi": d.kabul, "rg_tarihi": d.rg_tarihi, "rg_sayisi": d.rg_sayisi,
@@ -306,6 +309,8 @@ class KopruKarti:
                      + (f" · istenen fıkra: {self.fikra}" if self.fikra is not None else ""))
         if self.madde_metni is not None:
             s += ["", "### Maddenin bugünkü metni (mevzuat.gov.tr)", self.madde_metni]
+            if self.etiketler:
+                s.append(f"UYARI: {ESKI_METIN_UYARISI}")
         s += ["", "### 1. Maddedeki değişiklik etiketleri"]
         tablo = {e.kanun: e.yururluk for e in self.etiketler if e.kaynak == "yürürlük tablosu" and e.kanun}
         yazilan: set[str] = set()

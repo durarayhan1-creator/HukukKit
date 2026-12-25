@@ -459,6 +459,8 @@ class MevzuatIstemcisi:
         metin = html_coz(govde)
         if _captcha_mi(govde, metin) and "MADDE" not in metin:
             raise self._mevzuat.engelle(_CAPTCHA_NEDENI, None)
+        if _kesik_mi(b, govde):                         # yarım sayfada olmayan madde "bulunamadı" sanılmasın
+            raise AgHatasi("mevzuat.gov.tr sayfası eksik gelmiş olabilir; okunmadı")
         belge, zaman = ayristir(metin), self._simdi()
         if belge.maddeler:
             self._yaz("mevzuatmetin", ozet("html", kimlik.dize), {"metin": metin, "zaman": zaman})

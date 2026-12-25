@@ -2,6 +2,15 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) düzenine uyar: son rakam düzeltme, ortadaki yeni özellik, baştaki kullanım biçimini değiştiren yenilik demektir.
 
+## Yayımlanmadı
+
+- **Atıf doğrulama:** "TMK'nın 166. ve 174. maddeleri" gibi sıra ekli listelerde her madde ayrı denetleniyor. Önceki sürüm bu yazımı atlıyor ya da yalnız ilkini alıyordu. Hangi kanuna ait olduğu anlaşılmayan madde de artık sessizce geçilmiyor, uyarı veriliyor.
+- EŞLEŞTİ kartı yalnız künyenin doğrulandığını, kararın içeriğinin denetlenmediğini açıkça yazıyor.
+- **Karar arama:** `devam` kaydında arama sözleri artık diske yazılmıyor. Eski biçimdeki kayıtlar yok sayılır, arama bir kez yeniden yapılır.
+- Karar sonucu, karşı oy ya da muhalefet şerhindeki "SONUÇ" bölümünden alınmıyor. Onama tek başına "ret yönünde" sayılmıyor.
+- **Mevzuat:** yarım inen sayfa okunmuş sayılmıyor, bu yüzden var olan madde "bulunamadı" görünmüyor.
+- Değişiklik köprüsü, değişmiş maddede gösterilen metnin bugünkü metin olduğunu ve eski hâline ayrıca bakılması gerektiğini yazıyor.
+
 ## 1.0.1 – 24.12.2026
 
 - **Atıf doğrulama:** adında "ve", "ile" ya da virgül geçen kanunlar artık bütün adıyla okunuyor ("5846 sayılı Fikir ve Sanat Eserleri Kanunu m.13", "İcra ve İflas Kanunu m.67"). Önceki sürüm adı yarım okuyup DOĞRULANAMADI diyordu.

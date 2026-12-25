@@ -32,6 +32,7 @@ BASLIK_OKUNAMAYAN = "## EK: OKUNAMAYANLAR"
 BASLIK_LINK = "## KAYNAK LİNKLERİ (doğrulama için)"
 UYARI = ("Bu çıktı yardımcıdır; her atfı resmî bağlantıdan siz doğrulayın. Bulunamayan atıf için link ya da künye "
          "üretilmez. Karar künyesiyle yalnız EŞLEŞTİ kartında atıf yapın; KISMİ kartta ✘ alanı resmî değerle düzeltin.")
+YALNIZ_KUNYE_NOTU = "Yalnız künye doğrulandı; kararın atıftaki ilkeyi söyleyip söylemediği denetlenmedi"
 EN_COK_ATIF = 200
 EN_COK_OKU = 10        # bir çalıştırmada tam metni okunacak en çok karar
 EN_COK_ADAY_GOSTER = 5
@@ -155,7 +156,7 @@ def karar_dogrula(no: int, atif: KararAtfi, kaynak, oku: bool = True) -> Dogrula
         return kart
     if tamlar:
         aday, _, _, alanlar = tamlar[0]
-        kart.sonuc, kart.neden = ESLESTI, "künye alanları tek bir resmî kayıtla uyuşuyor"
+        kart.sonuc, kart.neden = ESLESTI, "künye alanları tek bir resmî kayıtla uyuşuyor. " + YALNIZ_KUNYE_NOTU
         if atif.daire is None:
             kart.uyarilar.append("atıfta daire yoktu; daire karşılaştırılmadı")
         if TARIH_COZULEMEDI in atif.uyarilar:

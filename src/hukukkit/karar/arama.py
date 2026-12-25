@@ -85,7 +85,7 @@ EN_YENI_ILKE = ("en yeni bloğu: yalnız tırnaklı ifade (ifade kademesi), kara
                 "ALAKALI; ana sıraya karışmaz")
 AYM_TURLERI_KISA = ("aym_bb", "aym_norm")
 EN_COK_SORGULAR = 5
-DEVAM_SURUM = 5           # devam kaydının biçim sürümü; başka sürüm ya da eksik alan: kayıt yok sayılır, arama yeniden yapılır
+DEVAM_SURUM = 6           # devam kaydının biçim sürümü; başka sürüm ya da eksik alan: kayıt yok sayılır, arama yeniden yapılır
 KADEME_SUZGEC = "süzgeç"
 # Kademe 1 (genel kurullar) ayrı sorgusu: kol -> (Bedesten türü, searchDocuments `birimAdi` süzgeci). Adlar kaynaktaki
 # yazımla aynı olmalıdır ("İdari Dava Daireleri Kurulu" yazımı sonuç vermez).
@@ -389,16 +389,17 @@ class KararIstemcisi:
         durum_anahtari = _durum_anahtari(liste_sorgu, bedesten_turleri, aym_turleri, site_turleri, adet, siralama, bas, bit,
                                          sayfa, daire, esas_no, karar_no, kol, yerel, zenginlestir,
                                          alaka_sorgusu, karsi_gorus, en_yeni_acik)
+        sorgu_sozleri = _sorgu_sozleri(alaka_sorgusu, planlar)
         if yalniz_onbellek:
-            kayit = self._devam_oku(durum_anahtari)
+            kayit = self._devam_oku(durum_anahtari, sorgu_sozleri)
             if kayit is None:
                 return None
             return self._devam_et(kayit, durum_anahtari, siralama, n_metin, butce, ilk_istek, n_aym, kota_ust,
-                                  alaka_denetimi, adet, sayfa, yeni_metin=False)
-        onceki = self._devam_oku(durum_anahtari) if devam else None
+                                  alaka_denetimi, adet, sayfa, yeni_metin=False, sorgu_sozleri=sorgu_sozleri)
+        onceki = self._devam_oku(durum_anahtari, sorgu_sozleri) if devam else None
         if onceki is not None and onceki.get("tam"):
             return self._devam_et(onceki, durum_anahtari, siralama, n_metin, butce, ilk_istek, n_aym, kota_ust,
-                                  alaka_denetimi, adet, sayfa, yeni_metin)
+                                  alaka_denetimi, adet, sayfa, yeni_metin, sorgu_sozleri=sorgu_sozleri)
         arama_eksik: list[str] = []                         # süre dolduğu için aranmayan listeler
         cagri = int(onceki.get("cagri") or 0) + 1 if onceki else 1
         okunan: dict[str, list[str]] = ({k: list(v) for k, v in onceki["okunan"].items()} if onceki else {})
@@ -711,7 +712,7 @@ class KararIstemcisi:
             "kaynak_sorgu": kaynak_sorgu, "ozetler": ozetler, "uyarilar": arama_uyarilari, "toplam": toplam,
             "onbellekten": bool(onbellekten) and all(onbellekten), "kaynak": kaynak_adi, "kol": kol_ozeti,
             "oncelikli": list(oncelikli), "okunan": okunan, "atlanan": atlanan, "elenen": elenen,
-            "en_yeni_acik": en_yeni_acik, "genel_kurul": gk_ozet})
+            "en_yeni_acik": en_yeni_acik, "genel_kurul": gk_ozet}, sorgu_sozleri)
         uyarilar = _uyari_tekille(uyarilar)
         self._uyari_429(uyarilar)
         return AramaSonucu(
@@ -1013,13 +1014,15 @@ class KararIstemcisi:
                 uyarilar.append(f"{_ERISIM_ADI.get(e.ad, e.ad)}: {metin}; bu kaynakta istek aralığı 30 dk boyunca "
                                 f"{aralik:g} sn")
 
-    def _devam_oku(self, anahtar: str) -> dict | None:
+    def _devam_oku(self, anahtar: str, sorgu_sozleri: tuple = ()) -> dict | None:
         v = self._durum_oku("devam", anahtar, OMUR_DEVAM)
         if not isinstance(v, dict) or not isinstance(v.get("ogeler"), list):
             return None
+        v = _sorgu_ac(v, sorgu_sozleri)
         return v if _devam_gecerli(v) else None
 
-    def _devam_yaz(self, anahtar: str, veri: dict) -> None:
+    def _devam_yaz(self, anahtar: str, veri: dict, sorgu_sozleri: tuple = ()) -> None:
+        veri = _sorgu_gizle(veri, sorgu_sozleri)        # sorgu metni diske yazılmaz (onbellek.py başlığı)
         try:
             json.dumps(veri, ensure_ascii=False)
         except (TypeError, ValueError):
@@ -1054,7 +1057,7 @@ class KararIstemcisi:
 
     def _devam_et(self, onceki: dict, anahtar: str, siralama: str, n_metin: int, butce: int, ilk_istek: int,
                   n_aym: int, kota_ust: int, alaka_denetimi: bool, adet: int, sayfa: int,
-                  yeni_metin: bool = True) -> AramaSonucu:
+                  yeni_metin: bool = True, *, sorgu_sozleri: tuple = ()) -> AramaSonucu:
         """devam=true: önbellekteki aday listesiyle yeni arama atmadan sıradaki metin grubunu okur."""
         ogeler = [_devam_ogesi(d) for d in onceki["ogeler"]]
         kaynak_sorgu = {k: v for k, v in (onceki.get("kaynak_sorgu") or {}).items() if isinstance(v, str)}
@@ -1077,7 +1080,7 @@ class KararIstemcisi:
         if yeni_metin:
             yeni = dict(onceki)
             yeni.update(cagri=cagri, okunan=okunan)
-            self._devam_yaz(anahtar, yeni)
+            self._devam_yaz(anahtar, yeni, sorgu_sozleri)
         uyarilar = list(onceki.get("uyarilar") or []) + _uyari_tekille(uyarilar)
         self._uyari_429(uyarilar)
         return AramaSonucu(
@@ -1300,6 +1303,44 @@ def _ogesi_turleri_uygun(o: AramaOgesi) -> bool:
         if turler and type(deger) not in turler:
             return False
     return True
+
+
+_R_SORGU_IMI = re.compile("\ue000(\\d+)\ue001")
+_SORGUSUZ_ALANLAR = ("ogeler", "okunan")          # yalnız kaynağın yanıtından gelen alanlar
+
+
+def _sorgu_sozleri(alaka_sorgusu, planlar) -> tuple:
+    """Bu çağrının sorgu metinleri ve sözcükleri, uzundan kısaya. Aynı devam anahtarı aynı argümanlardan doğduğu için
+    sonraki çağrıda aynı sıra yeniden kurulur."""
+    metinler = [alaka_sorgusu or ""] + [x for s, k in planlar for x in (s, *(m for _, m in k))]
+    sozler = {m for m in metinler if m} | {w for m in metinler for w in re.findall(r"\w{2,}", m)}
+    return tuple(sorted(sozler, key=lambda s: (-len(s), s)))
+
+
+def _dizelerde(veri: dict, cevir) -> dict:
+    def gez(x):
+        if isinstance(x, str):
+            return cevir(x)
+        if isinstance(x, dict):
+            return {k: gez(y) for k, y in x.items()}
+        return [gez(y) for y in x] if isinstance(x, (list, tuple)) else x
+    return {k: (y if k in _SORGUSUZ_ALANLAR else gez(y)) for k, y in veri.items()}
+
+
+def _sorgu_gizle(veri: dict, sozler: tuple) -> dict:
+    """Sorgu metni ve sözcükleri yerine sıra imi yazar; `_sorgu_ac` aynı sözlerle tam tersini yapar."""
+    if not sozler:
+        return veri
+    no = {s: i for i, s in enumerate(sozler)}
+    desen = re.compile("|".join(re.escape(s) for s in sozler))
+    return _dizelerde(veri, lambda x: desen.sub(lambda m: f"\ue000{no[m.group(0)]}\ue001", x))
+
+
+def _sorgu_ac(veri: dict, sozler: tuple) -> dict:
+    def ac(m):
+        i = int(m.group(1))
+        return sozler[i] if i < len(sozler) else ""
+    return _dizelerde(veri, lambda x: _R_SORGU_IMI.sub(ac, x))
 
 
 def _devam_gecerli(v) -> bool:

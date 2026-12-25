@@ -6,7 +6,7 @@ import unittest
 
 from hukukkit.daire import DAIRE
 from hukukkit.karar import kademe
-from hukukkit.karar.kademe import (ANA_SONUC_YONU, YON_KABUL, YON_RET, YON_USUL, ictihat_izi, sonuc_yonu)
+from hukukkit.karar.kademe import (ANA_SONUC_YONU, YON_KABUL, YON_ONAMA, YON_RET, YON_USUL, ictihat_izi, sonuc_yonu)
 from hukukkit.karar.tipler import Durum, Kart, Kunye
 
 
@@ -24,8 +24,8 @@ def seri(*sonuclar):
 
 class YonSozlugu(unittest.TestCase):
     def test_yonler(self):
-        for etiket in ("ONAMA", "RET"):
-            self.assertEqual(sonuc_yonu(etiket), YON_RET, etiket)
+        self.assertEqual(sonuc_yonu("RET"), YON_RET)
+        self.assertEqual(sonuc_yonu("ONAMA"), YON_ONAMA)       # onanan kararın yönü bilinmez
         for etiket in ("BOZMA", "KABUL", "KISMEN KABUL", "KALDIRMA"):
             self.assertEqual(sonuc_yonu(etiket), YON_KABUL, etiket)
         for etiket in ("GÖNDERME", "DİRENME", "İADE", "KARAR VERİLMESİNE YER OLMADIĞI"):
@@ -40,7 +40,7 @@ class YonSozlugu(unittest.TestCase):
         etiketler = {ad for sozluk in (kademe._SONUCLAR, kademe._AYM_BIREYSEL_SONUCLAR, kademe._AYM_NORM_SONUCLAR)
                      for ad, _ in sozluk}
         self.assertEqual(etiketler - set(ANA_SONUC_YONU), set())
-        self.assertEqual(set(ANA_SONUC_YONU.values()), {YON_RET, YON_KABUL, YON_USUL})
+        self.assertEqual(set(ANA_SONUC_YONU.values()), {YON_RET, YON_ONAMA, YON_KABUL, YON_USUL})
 
     def test_karar_verilmesine_yer_olmadigi_ayiklanir(self):
         self.assertEqual(kademe.sonuc_coz("HÜKÜM: temyiz istemi hakkında KARAR VERİLMESİNE YER OLMADIĞINA"),

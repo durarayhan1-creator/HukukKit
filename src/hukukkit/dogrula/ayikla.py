@@ -502,6 +502,55 @@ def _devam_atiflari(metin: str, a: MaddeAtfi) -> list[MaddeAtfi]:
     return zincir
 
 
+# Sıra ekli liste: "TMK'nın 166. ve 174. maddeleri", "HMK'nın 107., 109. ve 110. maddeleri", "117 ila 119 uncu maddeleri".
+_LISTE_OGE = _SAYI + r"(?:\s*/\s*([A-ZÇĞİÖŞÜ])(?![" + _HARF + r"]))?" + _FIKRA + r"(?:" + _SIRA_EK + r")?"
+_LISTE_AYRAC = r"\s*(?:,\s*(?:ve\s+)?|[-–]|(?<![" + _HARF + r"])(?:ve|ile|veya|ila)(?![" + _HARF + r"]))\s*"
+_R_LISTE = re.compile(r"(?<![" + _HARF + r"\d./])" + _TUR + r"((?:" + re.sub(r"\((?!\?)", "(?:", _LISTE_OGE) + _LISTE_AYRAC + r"){1,15}"
+                      + re.sub(r"\((?!\?)", "(?:", _LISTE_OGE) + r")\s*(?i:madde)[" + _HARF + r"]*")
+_R_LISTE_OGE = re.compile(_LISTE_OGE)
+# Sahibi yazılı atfın hemen ardından gelen "… ve 174. maddesi"
+_R_BAGLI_MADDE = re.compile(r"(?:nin|n[ıi]n)?" + _LISTE_AYRAC + _TUR + _MNO + _FIKRA + _MADDE_SONU)
+
+
+def _liste_atiflari(metin: str) -> list[MaddeAtfi]:
+    """Sıra ekli listede her madde ayrı atıftır. Kanun, listenin hemen solunda yazılı olandır; yoksa liste alınmaz
+    (`taninmayanlar` bildirir). Aralıkta yalnız iki uç alınır ve uyarı eklenir."""
+    sonuc: list[MaddeAtfi] = []
+    for m in _R_LISTE.finditer(metin):
+        sol_bas = max(0, m.start() - 250)
+        sol = metin[sol_bas:m.start()]
+        paragraf = sol.rfind("\n\n")
+        if paragraf >= 0:
+            sol_bas, sol = sol_bas + paragraf + 2, sol[paragraf + 2:]
+        deneme = sol + "1. maddesi"
+        sahip = next((a for a in _tekil_maddeler(deneme) if a.son == len(deneme) and a.madde == "1"), None)
+        if sahip is None:
+            continue
+        ogeler = list(_R_LISTE_OGE.finditer(metin, m.start(2), m.end(2)))
+        for i, o in enumerate(ogeler):
+            araliklar = [metin[x.end():y.start()].strip() in ("-", "–", "ila")
+                         for x, y in ((ogeler[i - 1], o) if i else (o, o), (o, ogeler[i + 1]) if i + 1 < len(ogeler) else (o, o))]
+            bas = sol_bas + sahip.bas if i == 0 else o.start()
+            sonuc.append(MaddeAtfi(_tek(metin[bas:o.end()]), bas, o.end(), sahip.kanun,
+                                   _madde_dize(m.group(1), None, o.group(1), o.group(2)), o.group(3), o.group(4),
+                                   (ARALIK_UYARISI,) if any(araliklar) else (), sahip.kisa_adlar, sahip.yazili_ad))
+    return sonuc
+
+
+def _bagli_madde_atiflari(metin: str, a: MaddeAtfi) -> list[MaddeAtfi]:
+    """"TMK'nın 166. maddesi ile 174. maddesi": ikinci madde de aynı kanunundur (araya başka söz girmemişse)."""
+    sonuc, son = [], a.son
+    if not re.search(r"(?i:madde)[" + _HARF + r"'’]*$", a.metin):      # "TBK'nın 117 ila 119. maddeleri": liste işidir
+        return sonuc
+    while (m := _R_BAGLI_MADDE.match(metin, son)) and "\n\n" not in m.group(0):
+        bas = m.start(1) if m.group(1) else m.start(2)
+        sonuc.append(MaddeAtfi(_tek(metin[bas:m.end()]), bas, m.end(), a.kanun,
+                               _madde_dize(m.group(1), None, m.group(2), m.group(3)), m.group(4), m.group(5),
+                               kisa_adlar=a.kisa_adlar, yazili_ad=a.yazili_ad))
+        son = m.end()
+    return sonuc
+
+
 # Madde numarasından sonra yazılan fıkra/bent: "49. maddesinin 9. fıkrası", "m.49 f.9", "maddesinin birinci fıkrasının (a) bendi"
 _SIRA_SAYILARI = ("birinci", "ikinci", "üçüncü", "dördüncü", "beşinci", "altıncı", "yedinci", "sekizinci", "dokuzuncu", "onuncu")
 _R_FIKRA_SONRA = re.compile(
@@ -537,6 +586,14 @@ def _taninmayan_kaynak(metin: str, bas: int) -> str | None:
     return None
 
 
+_R_SAHIPSIZ_MADDE = re.compile(r"(?<![" + _HARF + r"\d./])(?:" + re.sub(r"\((?!\?)", "(?:", _LISTE_OGE) + _LISTE_AYRAC + r"){0,15}"
+                               + re.sub(r"\((?!\?)", "(?:", _MNO + _FIKRA) + r"(?:" + _SIRA_EK + r"\s*(?i:madde)|\s+(?i:madde)(?=s|le))["
+                               + _HARF + r"]*")
+_R_OZEL_BELGE = re.compile(r"(?:sözleşme|protokol|şartname|dilekçe|rapor|tutanak|tutanağ|ihtarname|taahhütname|vekaletname|poliçe|"
+                           r"ana\s?sözleşme|yönetim plan)[" + _HARF + r"'’]*\s+(?:\S+\s+)?$")
+SAHIPSIZ_MADDE = "maddenin hangi kanuna ait olduğu anlaşılamadı; denetlenmedi. Kanunu yazıp yeniden denetleyin"
+
+
 def taninmayanlar(metin: str, atiflar_: list) -> list[tuple[str, str, str]]:
     """Atıfa benzeyen ama ayıklanamayan yerler: (tür, metindeki yazım, neden). Sessizce atlanmasın diye raporlanır:
     kaynağı tanınmayan madde ("AİHS m.6") ve mahkeme adından sonra gelen, esas/karar olduğu yazılmamış numara."""
@@ -549,6 +606,14 @@ def taninmayanlar(metin: str, atiflar_: list) -> list[tuple[str, str, str]]:
             onek = re.search(r"(?:[A-ZÇĞİÖŞÜ][" + _HARF + r"'’]*\s+){0,5}[^\s]*$", metin[max(0, m.start() - 90):m.start()].rstrip())
             yazim = _tek((onek.group(0) if onek else ad) + " " + m.group(0))
             sonuc.setdefault(yazim, ("madde", yazim, f"kaynak tanınmadı ({ad}); araç yalnız kanun ve Anayasa maddelerini denetler"))
+    for m in _R_SAHIPSIZ_MADDE.finditer(metin):         # "166. ve 174. maddeleri", "aynı Kanun'un 5. maddesi"
+        if any(b < m.end() and m.start() < e for b, e in kapsanan):
+            continue
+        once = metin[max(0, m.start() - 60):m.start()]
+        if _R_OZEL_BELGE.search(once[once.rfind("\n") + 1:]):
+            continue                                   # "sözleşmenin 5. maddesi": mevzuat atfı değil
+        yazim = _tek((re.search(r"(?:\S+\s+){0,3}$", once[once.rfind("\n") + 1:]) or [""])[0] + m.group(0))
+        sonuc.setdefault(yazim, ("madde", yazim, SAHIPSIZ_MADDE))
     capa = [m.span() for r in (_R_ESAS_ON, _R_ESAS_SON, _R_KARAR_ON, _R_KARAR_SON, _R_BASVURU) for m in r.finditer(metin)]
     for m in _R_CIPLAK_NO.finditer(metin):
         if any(b <= m.start() < e for b, e in (*kapsanan, *capa)):
@@ -566,6 +631,10 @@ def madde_atiflari(metin: str) -> list[MaddeAtfi]:
     if not isinstance(metin, str):
         raise TypeError("metin dize olmalı")
     metin = _duzle(metin)
+    return _tekil_maddeler(metin, _liste_atiflari(metin))
+
+
+def _tekil_maddeler(metin: str, liste: list[MaddeAtfi] = ()) -> list[MaddeAtfi]:
     bulunan: list[MaddeAtfi] = []
     for m in _R_MADDE_ADLI.finditer(metin):
         kanun = _kanun_adi(m.group(1)) if m.group(1) else m.group(2)
@@ -608,6 +677,7 @@ def madde_atiflari(metin: str) -> list[MaddeAtfi]:
         bulunan.append(MaddeAtfi(_tek(m.group(0)), m.start(), m.end(), m.group(1),
                                  _madde_dize(m.group(2), None, m.group(3), m.group(4)),
                                  m.group(5) or m.group(7), m.group(6) or m.group(8)))
+    bulunan += [y for x in list(bulunan) for y in _bagli_madde_atiflari(metin, x)]
     # kanunsuz "m. 52": hemen önceki (aynı paragraf, YALIN_PENCERE içinde) kanun atfına bağlanır; yoksa alınmaz
     kapsanan = [(x.bas, x.son) for x in bulunan]
     for m in _R_MADDE_YALIN.finditer(metin):
@@ -621,7 +691,8 @@ def madde_atiflari(metin: str) -> list[MaddeAtfi]:
         bulunan.append(MaddeAtfi(_tek(m.group(0)), m.start(), m.end(), ana.kanun,
                                  _madde_dize(m.group(1) or m.group(2), None, m.group(3), m.group(4)), m.group(5), m.group(6),
                                  kisa_adlar=ana.kisa_adlar, yazili_ad=ana.yazili_ad))
-    bulunan = [_fikra_oku(metin, x) for a in bulunan for x in _devam_atiflari(metin, a)]
+    # liste öğesi önde: aynı yerdeki yarım eşleşmenin ("HMK'nın 107") yerine geçer
+    bulunan = [*liste, *(_fikra_oku(metin, x) for a in bulunan for x in _devam_atiflari(metin, a))]
     bulunan.sort(key=lambda a: (a.bas, -(a.son - a.bas)))
     sonuc: list[MaddeAtfi] = []
     gorulen: set[tuple] = set()
